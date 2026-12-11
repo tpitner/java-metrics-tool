@@ -94,6 +94,47 @@ class MainCliContractTest {
         assertEquals(first.stderr(), second.stderr());
     }
 
+    @Test
+    void rendersDeterministicAggregationJsonAndCsv() throws Exception {
+        Path input = copySample("Nested.java");
+
+        CliResult jsonFirst = run(input.toString(), "--release", "17", "--format", "aggregation-json");
+        CliResult jsonSecond = run(input.toString(), "--release", "17", "--format", "aggregation-json");
+        CliResult csvFirst = run(input.toString(), "--release", "17", "--format", "aggregation-csv");
+        CliResult csvSecond = run(input.toString(), "--release", "17", "--format", "aggregation-csv");
+
+        assertEquals(0, jsonFirst.exitCode(), jsonFirst.stderr());
+        assertEquals(jsonFirst.stdout(), jsonSecond.stdout());
+        assertTrue(jsonFirst.stdout().contains("\"metricId\":\"java.physical-loc\""), jsonFirst.stdout());
+        assertTrue(jsonFirst.stdout().contains("\"nTotal\":"), jsonFirst.stdout());
+        assertEquals(0, csvFirst.exitCode(), csvFirst.stderr());
+        assertEquals(csvFirst.stdout(), csvSecond.stdout());
+        assertTrue(csvFirst.stdout().contains("metricId,sourceScope,providerRunId,variant,statistic,value"),
+                csvFirst.stdout());
+        assertTrue(csvFirst.stdout().contains(",counts,n-total,"), csvFirst.stdout());
+        assertTrue(csvFirst.stdout().contains(",counts,n-ok,"), csvFirst.stdout());
+    }
+
+    @Test
+    void aggregationOutputIsStillWrittenWhenSourceHasSyntaxErrors() throws Exception {
+        Path input = copySample("SyntaxError.java");
+
+        CliResult result = run(input.toString(), "--release", "17", "--format", "aggregation-json");
+
+        assertEquals(1, result.exitCode(), result.stderr());
+        assertTrue(result.stdout().contains("\"aggregations\""), result.stdout());
+    }
+
+    @Test
+    void rejectsUnsupportedOutputFormat() throws Exception {
+        Path input = copySample("Nested.java");
+
+        CliResult result = run(input.toString(), "--release", "17", "--format", "csv");
+
+        assertEquals(2, result.exitCode(), result.stderr());
+        assertTrue(result.stderr().contains("Unsupported output.format: csv"), result.stderr());
+    }
+
     private Path copySample(String name) throws Exception {
         Path source = Path.of(getClass().getResource(
                 "/cz/utulnykoutek/metrics/sample/" + name).toURI());

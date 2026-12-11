@@ -78,13 +78,16 @@ The supported public output formats are:
 * `json` for deterministic, machine-readable measurements, provenance,
   diagnostics, and coverage information;
 * `text` for a human-readable structural and metric summary;
-* `preview` for an ANSI-coloured YAML-like interactive preview.
+* `preview` for an ANSI-coloured YAML-like interactive preview;
+* `aggregation-json` and `aggregation-csv` for deterministic project-level
+  aggregation, including completeness counts and sensitivity scenarios.
 
 The aliases `ansi` and `yaml-preview` are accepted for `preview`. Output may be
 written to standard output or to an explicitly configured destination file.
 
-The programmatic project-aggregation API has separate deterministic JSON and
-CSV serializers, but aggregation is not exposed as a CLI output mode in 1.1.0.
+Project aggregation is exposed through the `aggregation-json` and
+`aggregation-csv` CLI output modes, which use the same deterministic JSON and
+CSV serializers as the programmatic project-aggregation API.
 CSV files produced by CK are provider input artifacts and may optionally be
 retained for audit purposes.
 

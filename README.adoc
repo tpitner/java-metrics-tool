@@ -100,9 +100,10 @@ command, see `examples/quickstart/README.adoc`.
 === Output formats
 
 The CLI supports `text`, deterministic `json`, and the ANSI-coloured `preview`
-format. It does not support `--format csv`. Project aggregation and its JSON/CSV
-serializers currently exist as a programmatic API and are not wired into the
-command-line interface.
+format. Project-level aggregation is available through `--format aggregation-json`
+and `--format aggregation-csv`; both serialize the same completeness counts,
+primary statistics, sensitivity endpoints, reasons, and coverage evidence.
+There is no `--format csv` mode for per-measurement output.
 
 == CK dependency (optional)
 

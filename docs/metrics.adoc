@@ -201,9 +201,12 @@ silently replaced with zero.
 
 Primary project aggregation uses only exact `OK` values. Partial measurements
 are handled separately as lower bounds, upper bounds, or intervals with
-coverage evidence. The programmatic `ProjectAggregationExporter` serializes
-aggregation results as deterministic JSON or CSV. Aggregation is not a CLI
-output mode in version 1.1.0.
+coverage evidence. `ProjectAggregationExporter` serializes aggregation results
+as deterministic JSON or CSV, exposed through the `--format aggregation-json`
+and `--format aggregation-csv` CLI output modes as well as the programmatic
+API. Both serializations carry the same information: completeness counts,
+primary statistics, sensitivity endpoints, observed-fragment counts, reasons,
+and coverage evidence.
 
 The release scope and exclusions are normative in
 `jors-release-scope.adoc`.

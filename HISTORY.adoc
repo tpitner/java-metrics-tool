@@ -2,6 +2,16 @@
 :toc:
 :toclevels: 2
 
+== Unreleased
+
+* Exposed project-level aggregation as the CLI output formats
+  `aggregation-json` and `aggregation-csv`, wiring the existing
+  `ProjectMetricAggregator` and `ProjectAggregationExporter` into `Main`.
+* Enriched the aggregation CSV serialization with completeness counts,
+  explicit `result-kind=none` markers, sensitivity reasons, coverage
+  evidence, and observed-fragment counts, so CSV and JSON carry the same
+  aggregation information.
+
 == 2026-11-23
 
 * Implemented native `java.cyclomatic` for methods, constructors, initializer

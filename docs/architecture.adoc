@@ -15,8 +15,10 @@ deterministic JSON, text, or an ANSI-coloured preview.
   coverage evidence.
 * Aggregation: `ProjectMetricAggregator` computes exact primary statistics and
   separate sensitivity bounds.
-* Export: `JsonExporter` serves the CLI; `ProjectAggregationExporter` is a
-  programmatic JSON/CSV serializer for aggregation results.
+* Export: `JsonExporter` serves the CLI measurement output;
+  `ProjectAggregationExporter` serializes aggregation results as JSON or CSV
+  for both the programmatic API and the `aggregation-json`/`aggregation-csv`
+  CLI output modes.
 
 == Partial values
 

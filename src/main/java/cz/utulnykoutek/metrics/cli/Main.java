@@ -14,11 +14,16 @@ import cz.utulnykoutek.metrics.config.LoadedToolConfig;
 import cz.utulnykoutek.metrics.domain.Compound;
 import cz.utulnykoutek.metrics.domain.PackageCompound;
 import cz.utulnykoutek.metrics.export.JsonExporter;
+import cz.utulnykoutek.metrics.export.ProjectAggregationExporter;
 import cz.utulnykoutek.metrics.export.TextExporter;
 import cz.utulnykoutek.metrics.export.YamlPreviewConverter;
 import cz.utulnykoutek.metrics.metrics.AnalysisContext;
 import cz.utulnykoutek.metrics.metrics.JavaMetricsProvider;
 import cz.utulnykoutek.metrics.metrics.ProviderResult;
+import cz.utulnykoutek.metrics.metrics.aggregation.MetricAggregation;
+import cz.utulnykoutek.metrics.metrics.aggregation.ProjectMetricAggregator;
+import cz.utulnykoutek.metrics.metrics.definition.MetricId;
+import cz.utulnykoutek.metrics.metrics.definition.MetricScope;
 import cz.utulnykoutek.metrics.metrics.ck.CkMetricsProvider;
 import cz.utulnykoutek.metrics.metrics.ck.CkProviderException;
 import cz.utulnykoutek.metrics.parser.JdtParser;
@@ -166,7 +171,10 @@ public final class Main {
                         .measure(analysisContext);
                 providerResults.add(ckMetrics);
                 ckMetrics.diagnostics().forEach(message -> System.err.println("CK: " + message));
-                if (!"json".equals(effective.output().format())) {
+                String outputFormat = effective.output().format();
+                if (!"json".equals(outputFormat)
+                        && !"aggregation-json".equals(outputFormat)
+                        && !"aggregation-csv".equals(outputFormat)) {
                     System.err.println("CK: external measurements are serialized only by the JSON format; "
                             + "text/preview remains a structural view.");
                 }
@@ -176,14 +184,22 @@ public final class Main {
             }
         }
         StringBuilder renderedOutput = new StringBuilder();
-        for (PackageCompound pkg : merged) {
-            String rendered = switch (effective.output().format()) {
-                case "json" -> JsonExporter.render(pkg, metadata, javaMetrics, providerResults);
-                case "preview", "ansi", "yaml-preview" -> YamlPreviewConverter.render(pkg, javaMetrics);
-                default -> TextExporter.render(pkg, javaMetrics);
-            };
-            renderedOutput.append(rendered);
-            if (!rendered.endsWith("\n")) renderedOutput.append('\n');
+        String outputFormat = effective.output().format();
+        if ("aggregation-json".equals(outputFormat) || "aggregation-csv".equals(outputFormat)) {
+            List<MetricAggregation> aggregations = aggregateAll(providerResults);
+            renderedOutput.append("aggregation-json".equals(outputFormat)
+                    ? ProjectAggregationExporter.toJson(aggregations)
+                    : ProjectAggregationExporter.toCsv(aggregations));
+        } else {
+            for (PackageCompound pkg : merged) {
+                String rendered = switch (outputFormat) {
+                    case "json" -> JsonExporter.render(pkg, metadata, javaMetrics, providerResults);
+                    case "preview", "ansi", "yaml-preview" -> YamlPreviewConverter.render(pkg, javaMetrics);
+                    default -> TextExporter.render(pkg, javaMetrics);
+                };
+                renderedOutput.append(rendered);
+                if (!rendered.endsWith("\n")) renderedOutput.append('\n');
+            }
         }
         if (effective.output().writesToStdout()) {
             System.out.print(renderedOutput);
@@ -206,6 +222,34 @@ public final class Main {
             return 1;
         }
         return 0;
+    }
+
+    private record AggregationKey(MetricId metricId, MetricScope scope, String providerRunId)
+            implements Comparable<AggregationKey> {
+        @Override
+        public int compareTo(AggregationKey other) {
+            int byMetric = metricId.compareTo(other.metricId);
+            if (byMetric != 0) return byMetric;
+            int byScope = scope.serializedName().compareTo(other.scope.serializedName());
+            if (byScope != 0) return byScope;
+            return providerRunId.compareTo(other.providerRunId);
+        }
+    }
+
+    private static List<MetricAggregation> aggregateAll(List<ProviderResult> providerResults) {
+        List<MetricAggregation> aggregations = new ArrayList<>();
+        for (ProviderResult result : providerResults) {
+            Set<AggregationKey> keys = new java.util.TreeSet<>();
+            result.measurements().all().forEach(measurement -> keys.add(new AggregationKey(
+                    measurement.metricId(), measurement.subject().scope(), measurement.providerRunId())));
+            keys.forEach(key -> aggregations.add(ProjectMetricAggregator.aggregate(
+                    result.measurements(), key.metricId(), key.scope(), key.providerRunId())));
+        }
+        aggregations.sort(java.util.Comparator
+                .comparing(MetricAggregation::metricId)
+                .thenComparing(aggregation -> aggregation.sourceScope().serializedName())
+                .thenComparing(MetricAggregation::providerRunId));
+        return List.copyOf(aggregations);
     }
 
     private static void collect(Path root, boolean recursive, List<Path> out) throws IOException {
@@ -251,6 +295,6 @@ public final class Main {
     }
 
     private static void usage(PrintStream output) {
-        output.println("Usage: java-metrics [<file.java|directory> ...] [--config <file.toml>] [--validate-config] [--print-effective-config] [--pom <pom.xml>] [--format text|json|preview] [--sourcepath <dir[:dir]>] [--classpath <jar[:jar]>] [--release <level>] [--recursive|--no-recursive] [--include-tests] [--no-compile] [--help]");
+        output.println("Usage: java-metrics [<file.java|directory> ...] [--config <file.toml>] [--validate-config] [--print-effective-config] [--pom <pom.xml>] [--format text|json|preview|aggregation-json|aggregation-csv] [--sourcepath <dir[:dir]>] [--classpath <jar[:jar]>] [--release <level>] [--recursive|--no-recursive] [--include-tests] [--no-compile] [--help]");
     }
 }

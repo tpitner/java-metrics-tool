@@ -15,7 +15,7 @@ public final class ConfigValidator {
     public static final int MINIMUM_SOURCE_RELEASE = 8;
     public static final int MAXIMUM_SOURCE_RELEASE = 27;
     private static final Set<String> OUTPUT_FORMATS =
-            Set.of("text", "json", "preview", "ansi", "yaml-preview");
+            Set.of("text", "json", "preview", "ansi", "yaml-preview", "aggregation-json", "aggregation-csv");
 
     private ConfigValidator() {
     }

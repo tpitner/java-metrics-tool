@@ -118,18 +118,52 @@ public final class ProjectAggregationExporter {
             String metricId = aggregation.metricId().serializedName();
             String scope = aggregation.sourceScope().serializedName();
             String run = aggregation.providerRunId();
+            appendCounts(sb, metricId, scope, run, aggregation);
             if (aggregation.result() instanceof AggregatedStatistics statistics) {
                 appendStats(sb, metricId, scope, run, "primary", statistics.statistics());
+            } else {
+                appendRow(sb, metricId, scope, run, "primary", "result-kind", "none");
             }
             SensitivityAggregation sensitivity = aggregation.sensitivity();
             if (sensitivity.lowerEndpoints() instanceof EndpointStatistics lower) {
                 appendStats(sb, metricId, scope, run, "sensitivity-lower", lower.statistics());
+            } else {
+                appendRow(sb, metricId, scope, run, "sensitivity-lower", "result-kind", "none");
             }
             if (sensitivity.upperEndpoints() instanceof EndpointStatistics upper) {
                 appendStats(sb, metricId, scope, run, "sensitivity-upper", upper.statistics());
+            } else {
+                appendRow(sb, metricId, scope, run, "sensitivity-upper", "result-kind", "none");
             }
+            appendSensitivityMetadata(sb, metricId, scope, run, sensitivity);
         }
         return sb.toString();
+    }
+
+    private static void appendCounts(StringBuilder sb, String metricId, String scope, String run,
+                                     MetricAggregation aggregation) {
+        var counts = aggregation.counts();
+        appendRow(sb, metricId, scope, run, "counts", "n-total", Integer.toString(counts.nTotal()));
+        appendRow(sb, metricId, scope, run, "counts", "n-ok", Integer.toString(counts.nOk()));
+        appendRow(sb, metricId, scope, run, "counts", "n-partial", Integer.toString(counts.nPartial()));
+        appendRow(sb, metricId, scope, run, "counts", "n-not-applicable", Integer.toString(counts.nNotApplicable()));
+        appendRow(sb, metricId, scope, run, "counts", "n-unavailable", Integer.toString(counts.nUnavailable()));
+    }
+
+    private static void appendSensitivityMetadata(StringBuilder sb, String metricId, String scope, String run,
+                                                  SensitivityAggregation sensitivity) {
+        appendRow(sb, metricId, scope, run, "sensitivity", "n-observed-fragments",
+                Integer.toString(sensitivity.nObservedFragments()));
+        sensitivity.reasons().stream()
+                .sorted(java.util.Comparator.comparing(Enum::name))
+                .forEach(reason -> appendRow(sb, metricId, scope, run, "sensitivity-reason", "reason", reason.name()));
+        sensitivity.coverage().stream()
+                .sorted(java.util.Comparator
+                        .comparing((cz.utulnykoutek.metrics.metrics.measurement.CoverageEvidence item) -> item.dimension().name())
+                        .thenComparingLong(cz.utulnykoutek.metrics.metrics.measurement.CoverageEvidence::resolved)
+                        .thenComparingLong(cz.utulnykoutek.metrics.metrics.measurement.CoverageEvidence::total))
+                .forEach(item -> appendRow(sb, metricId, scope, run, "sensitivity-coverage",
+                        item.dimension().name(), item.resolved() + "/" + item.total()));
     }
 
     private static void appendStats(StringBuilder sb, String metricId, String scope, String run,

@@ -97,6 +97,10 @@ public final class ProjectAggregationExporter {
 
     private static String coverageJson(List<cz.utulnykoutek.metrics.metrics.measurement.CoverageEvidence> coverage) {
         return "[" + coverage.stream()
+                .sorted(java.util.Comparator
+                        .comparing((cz.utulnykoutek.metrics.metrics.measurement.CoverageEvidence item) -> item.dimension().name())
+                        .thenComparingLong(cz.utulnykoutek.metrics.metrics.measurement.CoverageEvidence::resolved)
+                        .thenComparingLong(cz.utulnykoutek.metrics.metrics.measurement.CoverageEvidence::total))
                 .map(item -> "{\"dimension\":" + q(item.dimension().name())
                         + ",\"resolved\":" + item.resolved()
                         + ",\"total\":" + item.total() + "}")
@@ -104,7 +108,7 @@ public final class ProjectAggregationExporter {
     }
 
     private static String enumNames(java.util.Set<? extends Enum<?>> values) {
-        return "[" + values.stream().map(v -> q(v.name())).collect(Collectors.joining(",")) + "]";
+        return "[" + values.stream().map(Enum::name).sorted().map(v -> q(v)).collect(Collectors.joining(",")) + "]";
     }
 
     private static String q(String value) {

@@ -72,6 +72,8 @@ class ProjectAggregationExportTest {
         assertTrue(csv.contains(",sensitivity-reason,reason,PROVIDER_FAILED"), csv);
         assertTrue(csv.contains(",sensitivity-coverage,TYPE_REFERENCES,3/5"), csv);
         assertTrue(csv.contains(",sensitivity-lower,minimum,1"), csv);
+        assertTrue(json.indexOf("PROVIDER_FAILED") < json.indexOf("UNRESOLVED_TYPE"),
+                "JSON sensitivity reasons must be sorted for byte-for-byte determinism: " + json);
     }
 
     @Test

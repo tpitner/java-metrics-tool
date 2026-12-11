@@ -2,6 +2,13 @@
 :toc:
 :toclevels: 2
 
+== 2026-12-11 — 1.2.1
+
+* Released version 1.2.1.
+* Sorted sensitivity reasons and coverage evidence in aggregation JSON
+  serialization, restoring byte-for-byte determinism across JVM runs
+  (immutable-set iteration order is unspecified).
+
 == 2026-12-11 — 1.2.0
 
 * Released version 1.2.0.

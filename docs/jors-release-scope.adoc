@@ -1,4 +1,4 @@
-= JORS 1.1.0 release scope
+= JORS 1.2.0 release scope
 :toc: left
 :toclevels: 2
 
@@ -10,7 +10,7 @@ reproducibility fixes remain in scope.
 
 == Release identity
 
-The target release is `java-metrics` 1.1.0. The Git tag, Maven project version,
+The target release is `java-metrics` 1.2.0. The Git tag, Maven project version,
 `CITATION.cff`, GitHub release, executable JAR, checksums, documentation, and
 version-specific preservation DOI must all identify the same release.
 
@@ -93,7 +93,7 @@ retained for audit purposes.
 
 == Supported Java platform
 
-The executable 1.1.0 JAR targets Java 21 LTS. Java 21 is therefore the minimum
+The executable 1.2.0 JAR targets Java 21 LTS. Java 21 is therefore the minimum
 and reference runtime for building and running the tool. Later Java runtimes may
 work, but only runtimes exercised by the release CI matrix are claimed as
 verified.
@@ -111,7 +111,7 @@ The supported operating systems are:
 
 Support requires a Java 21 runtime and a conventional local filesystem. Maven
 project analysis additionally requires Maven to be available. Each operating
-system must pass the packaged-JAR quickstart in GitHub Actions before 1.1.0 is
+system must pass the packaged-JAR quickstart in GitHub Actions before 1.2.0 is
 released. Architectures not exercised by CI are not explicitly certified.
 
 == Known limitations
@@ -131,13 +131,13 @@ released. Architectures not exercised by CI are not explicitly certified.
   Ambiguous or unmappable rows are diagnosed and not imported.
 * Large repositories are processed as an in-memory analysis and may require
   substantial heap space. No performance or maximum-project-size guarantee is
-  made for 1.1.0.
+  made for 1.2.0.
 * Generated sources, annotation-processor output, and unusual custom build
   layouts may require explicit configuration.
 
 == Explicitly out of scope
 
-The following are not part of the JORS 1.1.0 release commitment:
+The following are not part of the JORS 1.2.0 release commitment:
 
 * adding new metrics beyond the sets frozen above;
 * CLI output in CSV, database, HTML, SARIF, or graphical form;
@@ -153,7 +153,7 @@ The following are not part of the JORS 1.1.0 release commitment:
 
 == Release gate
 
-Version 1.1.0 may be tagged only when all supported metrics have documented
+Version 1.2.0 may be tagged only when all supported metrics have documented
 definitions and validation evidence, the CI matrix and packaged-JAR quickstart
 pass on all supported operating systems, public documentation matches the CLI,
 and the downloadable release artifacts and preservation record use consistent

@@ -27,7 +27,7 @@ LCOM4; executable cyclomatic complexity; method-only type-level WMC; and the
 package-level `Ca`, `Ce`, instability, abstractness, and distance metrics.
 
 The optional CK provider imports its frozen set of type- and member-level size,
-complexity, coupling, cohesion, and inheritance metrics. The exact JORS 1.1.0
+complexity, coupling, cohesion, and inheritance metrics. The exact JORS 1.2.0
 scope, metric scopes, and known limitations are documented in
 `docs/jors-release-scope.adoc`.
 
@@ -35,7 +35,7 @@ scope, metric scopes, and known limitations are documented in
 
 Each GitHub release contains a self-contained executable JAR, its SHA-256
 checksum, `LICENSE`, and `NOTICE`. Download all four files from the release page
-and verify the JAR before running it. `<version>` is currently `1.1.0`.
+and verify the JAR before running it. `<version>` is currently `1.2.0`.
 
 On Linux or macOS:
 
@@ -77,21 +77,21 @@ Single file:
 
 [source,bash]
 ----
-java -jar target/java-metrics-1.2.0-SNAPSHOT.jar path/to/File.java
+java -jar target/java-metrics-1.2.0.jar path/to/File.java
 ----
 
 Directory or module (recursive):
 
 [source,bash]
 ----
-java -jar target/java-metrics-1.2.0-SNAPSHOT.jar path/to/directory
+java -jar target/java-metrics-1.2.0.jar path/to/directory
 ----
 
 Maven project:
 
 [source,bash]
 ----
-java -jar target/java-metrics-1.2.0-SNAPSHOT.jar --pom pom.xml
+java -jar target/java-metrics-1.2.0.jar --pom pom.xml
 ----
 
 For a complete minimal input, configuration, expected output, and verification
